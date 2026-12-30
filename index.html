@@ -1,61 +1,254 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Peci AI Studio v2 — Generator Cerita & Scene Video</title>
-  <meta name="description" content="Generator naskah cerita, pembagian adegan durasi panjang, dan suara otomatis untuk konten 9:16." />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Peci AI Studio v2 — Auto-Scene &amp; TTS Generator</title>
+  <meta name="description" content="Generator naskah cerita, pemecah durasi otomatis menjadi adegan pendek (auto-scene), dan pratinjau suara TTS browser untuk konten vertikal 9:16." />
   <style>
-    body{font-family:system-ui,sans-serif;max-width:720px;margin:24px auto;padding:0 16px;background:#0f172a;color:#f8fafc}
-    input,select,button,textarea{width:100%;padding:10px;margin:6px 0 12px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#f8fafc;box-sizing:border-box}
-    button{background:#2563eb;border:none;font-weight:700;cursor:pointer}
-    .scene{background:#1e293b;border:1px solid #334155;border-radius:10px;padding:12px;margin-top:10px}
+    :root {
+      --bg: #0e1116;
+      --card: #171c24;
+      --line: #2a3342;
+      --text: #eef2f7;
+      --muted: #9aa7b8;
+      --accent: #22c55e;
+      --accent-2: #3b82f6;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .wrap {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 20px 16px 56px;
+    }
+    h1 { margin: 0 0 6px; font-size: 1.5rem; }
+    .sub { color: var(--muted); margin: 0 0 18px; font-size: 0.95rem; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    label { display: block; font-size: 0.88rem; color: var(--muted); margin-bottom: 6px; }
+    input, select, textarea {
+      width: 100%;
+      background: #0f131a;
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+    }
+    textarea { min-height: 84px; resize: vertical; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    button {
+      border: 0;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.92rem;
+    }
+    .btn-primary { background: var(--accent); color: #06210f; }
+    .btn-blue { background: var(--accent-2); color: #fff; }
+    .btn-ghost { background: #232b38; color: var(--text); }
+    .scene {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 10px;
+      background: #11161e;
+    }
+    .scene-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-size: 0.9rem;
+      color: #86efac;
+    }
+    .prompt-box {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 6px;
+      border-top: 1px dashed var(--line);
+      padding-top: 6px;
+    }
+    .status { font-size: 0.85rem; color: var(--muted); margin-top: 8px; }
   </style>
 </head>
 <body>
-  <h1>Peci AI Studio v2</h1>
-  <p>Mode statis GitHub Pages — tanpa Cloudflare, anti timeout.</p>
+  <div class="wrap">
+    <h1>Peci AI Studio v2</h1>
+    <p class="sub">Generator auto-scene durasi panjang (9:16) &amp; TTS browser — versi statis GitHub Pages.</p>
 
-  <label>Topik / Ide Cerita</label>
-  <input id="topic" value="Pesan singkat Si Peci Hitam tentang sabar" />
+    <div class="card">
+      <div class="grid">
+        <div>
+          <label for="duration">Total Durasi</label>
+          <select id="duration">
+            <option value="15">15 detik (3 adegan)</option>
+            <option value="30" selected>30 detik (6 adegan)</option>
+            <option value="60">60 detik (10 adegan)</option>
+          </select>
+        </div>
+        <div>
+          <label for="style">Gaya Visual</label>
+          <select id="style">
+            <option value="3D Pixar-style cartoon">3D Pixar-style cartoon</option>
+            <option value="Cinematic 3D animation">Cinematic 3D animation</option>
+            <option value="Warm fantasy 3D">Warm fantasy 3D</option>
+          </select>
+        </div>
+        <div>
+          <label for="narrator">Karakter / Narator</label>
+          <select id="narrator">
+            <option value="Si Peci Hitam (anak ~10 th)">Si Peci Hitam (anak ~10 th)</option>
+            <option value="Tanpa karakter (narasi saja)">Tanpa karakter (narasi saja)</option>
+          </select>
+        </div>
+      </div>
 
-  <label>Durasi Target</label>
-  <select id="duration">
-    <option value="15">15 detik (3 adegan)</option>
-    <option value="30" selected>30 detik (6 adegan)</option>
-    <option value="60">60 detik (12 adegan)</option>
-  </select>
+      <label for="topic">Topik / Ide Cerita</label>
+      <input id="topic" type="text" placeholder="Contoh: Pelajaran jujur di balik pintu tua" value="Pelajaran jujur di balik pintu tua" />
 
-  <button id="genBtn" type="button">Buat Auto-Scene</button>
-  <button id="voiceBtn" type="button">Dengar Suara (Browser TTS)</button>
+      <div style="margin-top:12px;">
+        <label for="extra">Catatan Adegan (Opsional)</label>
+        <textarea id="extra" placeholder="Tambahkan detail latar, emosi, atau penutup..."></textarea>
+      </div>
 
-  <div id="out"></div>
+      <div class="row">
+        <button class="btn-primary" id="btnGen" type="button">Buat Auto-Scene</button>
+        <button class="btn-blue" id="btnSpeakAll" type="button">Putar TTS Berurutan</button>
+        <button class="btn-ghost" id="btnStop" type="button">Stop TTS</button>
+        <button class="btn-ghost" id="btnExport" type="button">Unduh JSON</button>
+      </div>
+      <div class="status" id="status">Siap membuat adegan.</div>
+    </div>
+
+    <div id="scenes"></div>
+  </div>
 
   <script>
-    let scenes = [];
-    const out = document.getElementById('out');
+    const scenesEl = document.getElementById('scenes');
+    const statusEl = document.getElementById('status');
+    let currentScenes = [];
 
-    document.getElementById('genBtn').onclick = () => {
-      const topic = document.getElementById('topic').value.trim() || 'Cerita singkat';
-      const dur = Number(document.getElementById('duration').value);
-      const count = dur / 5;
-      scenes = Array.from({ length: count }, (_, i) => ({
-        no: i + 1,
-        sec: `${i * 5 + 1}–${(i + 1) * 5}s`,
-        narasi: `Adegan ${i + 1}: ${topic} — bagian ${i + 1} dari ${count}.`
-      }));
-      out.innerHTML = scenes.map(s =>
-        `<div class="scene"><b>Scene ${s.no} (${s.sec})</b><br>${s.narasi}</div>`
-      ).join('');
-    };
+    function buildScenes() {
+      const totalSec = Number(document.getElementById('duration').value);
+      const style = document.getElementById('style').value;
+      const narrator = document.getElementById('narrator').value;
+      const topic = (document.getElementById('topic').value || 'Kisah singkat').trim();
+      const extra = (document.getElementById('extra').value || '').trim();
 
-    document.getElementById('voiceBtn').onclick = () => {
-      if (!scenes.length) return alert('Klik "Buat Auto-Scene" dulu.');
-      speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(scenes.map(s => s.narasi).join(' '));
+      const count = totalSec === 15 ? 3 : totalSec === 30 ? 6 : 10;
+      const perClip = Math.round(totalSec / count);
+
+      const beats = [
+        'Hook pembuka yang bikin penasaran',
+        'Awal konflik kecil yang dekat dengan sehari-hari',
+        'Petunjuk atau kejutan tak terduga',
+        'Momen ketegangan singkat',
+        'Titik balik dan keputusan bijak',
+        'Penutup hangat dengan pesan moral'
+      ];
+
+      currentScenes = Array.from({ length: count }, (_, i) => {
+        const beat = beats[i % beats.length];
+        const start = i * perClip;
+        const end = i === count - 1 ? totalSec : (i + 1) * perClip;
+        const charPart = narrator.startsWith('Tanpa') ? 'narator anonim' : narrator;
+        const narration = `${topic}: ${beat}.${extra ? ' ' + extra : ''}`;
+        const visualPrompt = `9:16 vertical, ${style}, ${charPart}, ${beat}, dynamic camera movement, warm lighting`;
+        return { scene: i + 1, range: `${start}s–${end}s`, narration, visualPrompt };
+      });
+
+      renderScenes();
+      statusEl.textContent = `Dibuat ${count} adegan (${totalSec} detik total).`;
+    }
+
+    function renderScenes() {
+      scenesEl.innerHTML = currentScenes.map((s, idx) => `
+        <div class="scene">
+          <div class="scene-head">
+            <strong>Scene ${s.scene} (${s.range})</strong>
+            <button class="btn-ghost" type="button" onclick="speakOne(${idx})">Putar TTS</button>
+          </div>
+          <div>${escapeHtml(s.narration)}</div>
+          <div class="prompt-box">Prompt 9:16: ${escapeHtml(s.visualPrompt)}</div>
+        </div>
+      `).join('');
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function speakOne(index) {
+      if (!('speechSynthesis' in window)) {
+        statusEl.textContent = 'Browser tidak mendukung TTS.';
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const s = currentScenes[index];
+      if (!s) return;
+      const u = new SpeechSynthesisUtterance(s.narration);
       u.lang = 'id-ID';
-      speechSynthesis.speak(u);
-    };
+      statusEl.textContent = `Memutar TTS Scene ${s.scene}...`;
+      window.speechSynthesis.speak(u);
+    }
+
+    function speakSequence(index = 0) {
+      if (!('speechSynthesis' in window)) {
+        statusEl.textContent = 'Browser tidak mendukung TTS.';
+        return;
+      }
+      if (index === 0) window.speechSynthesis.cancel();
+      if (index >= currentScenes.length) {
+        statusEl.textContent = 'Semua adegan selesai diputar.';
+        return;
+      }
+      const s = currentScenes[index];
+      const u = new SpeechSynthesisUtterance(s.narration);
+      u.lang = 'id-ID';
+      statusEl.textContent = `Memutar TTS Scene ${s.scene}/${currentScenes.length}...`;
+      u.onend = () => speakSequence(index + 1);
+      u.onerror = () => { statusEl.textContent = 'TTS terhenti/error.'; };
+      window.speechSynthesis.speak(u);
+    }
+
+    document.getElementById('btnGen').addEventListener('click', buildScenes);
+    document.getElementById('btnSpeakAll').addEventListener('click', () => speakSequence(0));
+    document.getElementById('btnStop').addEventListener('click', () => {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      statusEl.textContent = 'TTS dihentikan.';
+    });
+    document.getElementById('btnExport').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(currentScenes, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'peci-ai-studio-v2-scenes.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    buildScenes();
   </script>
 </body>
 </html>
