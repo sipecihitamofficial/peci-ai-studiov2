@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://sipecihitamofficial.github.io/peci-ai-studiov2/sitemap.xml
