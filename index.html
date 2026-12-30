@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Peci AI Studio v2 — Generator Cerita & Scene Video</title>
+  <meta name="description" content="Generator naskah cerita, pembagian adegan durasi panjang, dan suara otomatis untuk konten 9:16." />
+  <style>
+    body{font-family:system-ui,sans-serif;max-width:720px;margin:24px auto;padding:0 16px;background:#0f172a;color:#f8fafc}
+    input,select,button,textarea{width:100%;padding:10px;margin:6px 0 12px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#f8fafc;box-sizing:border-box}
+    button{background:#2563eb;border:none;font-weight:700;cursor:pointer}
+    .scene{background:#1e293b;border:1px solid #334155;border-radius:10px;padding:12px;margin-top:10px}
+  </style>
+</head>
+<body>
+  <h1>Peci AI Studio v2</h1>
+  <p>Mode statis GitHub Pages — tanpa Cloudflare, anti timeout.</p>
+
+  <label>Topik / Ide Cerita</label>
+  <input id="topic" value="Pesan singkat Si Peci Hitam tentang sabar" />
+
+  <label>Durasi Target</label>
+  <select id="duration">
+    <option value="15">15 detik (3 adegan)</option>
+    <option value="30" selected>30 detik (6 adegan)</option>
+    <option value="60">60 detik (12 adegan)</option>
+  </select>
+
+  <button id="genBtn" type="button">Buat Auto-Scene</button>
+  <button id="voiceBtn" type="button">Dengar Suara (Browser TTS)</button>
+
+  <div id="out"></div>
+
+  <script>
+    let scenes = [];
+    const out = document.getElementById('out');
+
+    document.getElementById('genBtn').onclick = () => {
+      const topic = document.getElementById('topic').value.trim() || 'Cerita singkat';
+      const dur = Number(document.getElementById('duration').value);
+      const count = dur / 5;
+      scenes = Array.from({ length: count }, (_, i) => ({
+        no: i + 1,
+        sec: `${i * 5 + 1}–${(i + 1) * 5}s`,
+        narasi: `Adegan ${i + 1}: ${topic} — bagian ${i + 1} dari ${count}.`
+      }));
+      out.innerHTML = scenes.map(s =>
+        `<div class="scene"><b>Scene ${s.no} (${s.sec})</b><br>${s.narasi}</div>`
+      ).join('');
+    };
+
+    document.getElementById('voiceBtn').onclick = () => {
+      if (!scenes.length) return alert('Klik "Buat Auto-Scene" dulu.');
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(scenes.map(s => s.narasi).join(' '));
+      u.lang = 'id-ID';
+      speechSynthesis.speak(u);
+    };
+  </script>
+</body>
+</html>
